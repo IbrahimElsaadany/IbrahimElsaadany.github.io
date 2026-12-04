@@ -22,6 +22,9 @@
       toggleTheme: 'Toggle theme',
       language: 'Language',
       menu: 'Open navigation',
+      openImage: 'Open {name} larger',
+      closeImage: 'Close image',
+      preview: 'Image preview',
       fields: { email: 'Email', telegram: 'Telegram', phone: 'Phone Number' }
     },
     ar: {
@@ -34,6 +37,9 @@
       toggleTheme: 'تغيير المظهر',
       language: 'اللغة',
       menu: 'فتح القائمة',
+      openImage: 'تكبير صورة {name}',
+      closeImage: 'إغلاق الصورة',
+      preview: 'معاينة الصورة',
       fields: { email: 'البريد الإلكتروني', telegram: 'تيليجرام', phone: 'رقم الهاتف' }
     }
   };
@@ -135,6 +141,7 @@
       });
     }
     refreshPlaceholders();
+    refreshZoomLabels();
     // any open field error is now in the wrong language: re-validate quietly
     document.querySelectorAll('.field.has-error').forEach(function (field) {
       var input = field.querySelector('.field__input');
@@ -175,6 +182,49 @@
     }, { rootMargin: '-45% 0px -45% 0px', threshold: [0, 0.01, 0.5, 1] });
 
     sections.forEach(function (section) { observer.observe(section); });
+  }
+
+  /* ----------------------------- hero photo --------------------------- */
+  /* The hero entrance is armed in the <head>. It only starts when the photo
+     is decoded, so on a cold visit the frame never draws itself around an
+     empty square; if the photo never arrives, everything is simply shown. */
+  var heroPortrait = document.getElementById('homePortrait');
+
+  if (heroPortrait) {
+    var heroImg = heroPortrait.querySelector('img');
+    var heroStarted = false;
+
+    function heroReady() {
+      if (heroStarted) return;
+      heroStarted = true;
+      heroPortrait.classList.add('is-ready');
+    }
+
+    function heroStatic() {
+      if (heroStarted) return;
+      heroStarted = true;
+      root.classList.remove('hero-anim');
+      heroPortrait.classList.add('is-ready');
+    }
+
+    function heroDecode() {
+      if (heroImg.decode) {
+        heroImg.decode().then(heroReady, heroStatic);
+      } else {
+        heroReady();
+      }
+    }
+
+    if (!heroImg) {
+      heroStatic();
+    } else if (heroImg.complete && heroImg.naturalWidth) {
+      heroDecode();
+    } else {
+      heroImg.addEventListener('load', heroDecode, { once: true });
+      heroImg.addEventListener('error', heroStatic, { once: true });
+      // a stalled download should not keep the hero blank for ever
+      setTimeout(function () { if (!heroStarted) heroStatic(); }, 6000);
+    }
   }
 
   /* ----------------------------- copy tiles --------------------------- */
@@ -289,6 +339,194 @@
       });
     });
   }
+
+  /* ----------------------------- lightbox ----------------------------- */
+  /* A project screenshot opens full size over the page. It grows out of its
+     own place in the grid and travels to the middle of the screen while the
+     dark layer fades in; closing runs the same movement back into the card.
+     It closes with the close button, a click on the dark area around the
+     picture, or Escape. The picture keeps its own resolution, so it stays
+     sharp. */
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightboxImg');
+  var lightboxCaption = document.getElementById('lightboxCaption');
+  var lightboxClose = document.getElementById('lightboxClose');
+  var zoomButtons = Array.prototype.slice.call(document.querySelectorAll('[data-zoom]'));
+  var lightboxReturnFocus = null;
+  var lightboxTimer = null;
+  var lightboxBusy = false;
+  var lightboxReduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var OPEN_MS = 420;
+  var CLOSE_MS = 340;
+
+  function cardTitleFor(button) {
+    var card = button.closest ? button.closest('.card') : null;
+    var title = card ? card.querySelector('.card__title') : null;
+    return title ? (title.innerText || title.textContent || '').trim() : '';
+  }
+
+  function refreshZoomLabels() {
+    zoomButtons.forEach(function (button) {
+      var name = cardTitleFor(button);
+      var label = t().openImage;
+      button.setAttribute('aria-label', name ? label.replace('{name}', name) : label.replace('{name}', '').trim());
+    });
+    if (lightboxClose) lightboxClose.setAttribute('aria-label', t().closeImage);
+    if (lightbox) lightbox.setAttribute('aria-label', t().preview);
+  }
+
+  function lightboxOpen() { return !!(lightbox && !lightbox.hidden); }
+
+  /* Locking the page takes the scrollbar away; where the scrollbar takes up
+     room (Windows, Linux), the space it leaves is given back as padding on
+     the same side, so nothing moves when the picture opens or closes. */
+  var scrollPadSide = null;
+
+  function lockScroll() {
+    var gap = window.innerWidth - document.documentElement.clientWidth;
+    var rtl = getComputedStyle(root).direction === 'rtl';
+    scrollPadSide = rtl ? 'paddingLeft' : 'paddingRight';
+    if (gap > 0) root.style[scrollPadSide] = gap + 'px';
+    root.classList.add('is-lightbox-open');
+  }
+
+  function unlockScroll() {
+    root.classList.remove('is-lightbox-open');
+    if (scrollPadSide) { root.style[scrollPadSide] = ''; scrollPadSide = null; }
+  }
+
+  /* where the picture sits in the grid right now: the flight starts and ends
+     there, so it works for whichever card was tapped */
+  function sourceRect(button) {
+    var img = button ? button.querySelector('img') : null;
+    return img ? img.getBoundingClientRect() : null;
+  }
+
+  function resetLightboxImg() {
+    if (!lightboxImg) return;
+    lightboxImg.style.transition = 'none';
+    lightboxImg.style.transform = '';
+    lightboxImg.style.opacity = '';
+  }
+
+  function openLightbox(button) {
+    if (!lightbox || !lightboxImg) return;
+    var source = button.querySelector('img');
+    if (!source) return;
+    clearTimeout(lightboxTimer);
+    lightboxBusy = false;
+
+    var from = sourceRect(button);
+
+    lightboxImg.src = source.currentSrc || source.src;
+    lightboxImg.alt = source.alt || '';
+    if (lightboxCaption) lightboxCaption.textContent = cardTitleFor(button);
+
+    resetLightboxImg();
+    lightbox.hidden = false;
+    lightbox.classList.add('is-open');
+    lockScroll();
+    lightboxReturnFocus = button;
+    if (lightboxClose) lightboxClose.focus();
+
+    if (lightboxReduce || !from || !from.width) return;
+
+    // sit invisibly in the card's place, then fly to the resting size
+    lightboxImg.style.opacity = '0';
+    var flown = false;
+
+    function fly() {
+      if (flown) return;
+      flown = true;
+      if (!lightbox.classList.contains('is-open') || !lightboxImg.src) return;
+      var to = lightboxImg.getBoundingClientRect();
+      if (!to.width || !to.height) { lightboxImg.style.opacity = ''; return; }
+      lightboxImg.style.transition = 'none';
+      lightboxImg.style.transformOrigin = 'top left';
+      lightboxImg.style.transform =
+        'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) ' +
+        'scale(' + (from.width / to.width) + ',' + (from.height / to.height) + ')';
+      lightboxImg.style.opacity = '1';
+      void lightboxImg.offsetWidth; // make sure the start frame is the one painted
+      window.requestAnimationFrame(function () {
+        lightboxImg.style.transition =
+          'transform ' + OPEN_MS + 'ms cubic-bezier(.22, .61, .36, 1), opacity 140ms linear';
+        lightboxImg.style.transform = 'none';
+      });
+    }
+
+    if (lightboxImg.decode) {
+      lightboxImg.decode().then(fly, fly);
+    } else {
+      fly();
+    }
+    // a slow file must not keep the picture invisible
+    lightboxTimer = setTimeout(fly, 600);
+  }
+
+  function closeLightbox() {
+    if (!lightboxOpen() || lightboxBusy) return;
+    clearTimeout(lightboxTimer);
+
+    var button = lightboxReturnFocus;
+    var from = sourceRect(button);
+
+    function finish() {
+      lightboxBusy = false;
+      lightbox.hidden = true;
+      lightbox.classList.remove('is-open');
+      resetLightboxImg();
+      unlockScroll();
+      if (button && button.focus) button.focus();
+      lightboxReturnFocus = null;
+    }
+
+    // nothing animated yet (or motion is off): just put it away
+    if (lightboxReduce || !from || !from.width || lightboxImg.style.opacity === '0') {
+      finish();
+      return;
+    }
+
+    var to = lightboxImg.getBoundingClientRect();
+    if (!to.width || !to.height) { finish(); return; }
+
+    lightboxBusy = true;
+    lightbox.classList.remove('is-open'); // the dim layer and the button fade out
+    lightboxImg.style.transition = 'none';
+    lightboxImg.style.transformOrigin = 'top left';
+    lightboxImg.style.transform = 'none';
+    void lightboxImg.offsetWidth;
+    lightboxImg.style.transition =
+      'transform ' + CLOSE_MS + 'ms cubic-bezier(.4, 0, .2, 1)';
+    lightboxImg.style.transform =
+      'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) ' +
+      'scale(' + (from.width / to.width) + ',' + (from.height / to.height) + ')';
+
+    lightboxTimer = setTimeout(finish, CLOSE_MS + 30);
+  }
+
+  zoomButtons.forEach(function (button) {
+    button.addEventListener('click', function () { openLightbox(button); });
+  });
+
+  if (lightbox) {
+    lightbox.addEventListener('click', function (event) {
+      // the picture itself keeps the overlay open; anything else closes it
+      if (event.target.closest && event.target.closest('.lightbox__img')) return;
+      closeLightbox();
+    });
+
+    // the close button is the only stop in the dialog, so Tab stays on it
+    lightbox.addEventListener('keydown', function (event) {
+      if (event.key !== 'Tab') return;
+      event.preventDefault();
+      if (lightboxClose) lightboxClose.focus();
+    });
+  }
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && lightboxOpen()) closeLightbox();
+  });
 
   /* ----------------------------- scroll reveal ------------------------- */
   /* Content fades in and rises as it enters the viewport. Nothing is hidden
