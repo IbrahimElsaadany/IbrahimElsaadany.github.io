@@ -194,10 +194,36 @@
     var heroImg = heroPortrait.querySelector('img');
     var heroStarted = false;
 
+    function heroFrame() {
+      if (heroPortrait.classList.contains('is-frame')) return;
+      heroPortrait.classList.add('is-frame');
+    }
+
     function heroReady() {
       if (heroStarted) return;
       heroStarted = true;
       heroPortrait.classList.add('is-ready');
+      /* Second beat: the outline only starts once the photo's own entrance has
+         finished. It is chained to the animation rather than to a timer, so a
+         slow phone that stretches the entrance delays the outline too. */
+      heroPortrait.addEventListener('animationend', function (e) {
+        if (e.animationName === 'portrait-in') heroFrame();
+      });
+      // backstop, in case the entrance never reports an end: it still refuses
+      // to release the outline while the photo is visibly still animating
+      function heroWaitFrame() {
+        var grows = heroPortrait.querySelectorAll('.portrait__grow');
+        var busy = false;
+        for (var i = 0; i < grows.length; i++) {
+          if (!grows[i].getAnimations) continue;
+          grows[i].getAnimations().forEach(function (a) {
+            if (a.animationName === 'portrait-in' && a.playState !== 'finished') busy = true;
+          });
+        }
+        if (busy) { setTimeout(heroWaitFrame, 120); return; }
+        heroFrame();
+      }
+      setTimeout(heroWaitFrame, 1200);
     }
 
     function heroStatic() {
@@ -207,21 +233,32 @@
       heroPortrait.classList.add('is-ready');
     }
 
+    /* Every hero photo, not just the first one: the desktop and the phone use
+       two separate <img> elements for the same file, and only one of them is
+       on screen. Waiting for the visible one is what keeps the entrance from
+       playing over an empty circle while the photo is still arriving. */
+    var heroImgs = heroPortrait.querySelectorAll('img');
+
     function heroDecode() {
-      if (heroImg.decode) {
-        heroImg.decode().then(heroReady, heroStatic);
-      } else {
-        heroReady();
-      }
+      var list = Array.prototype.slice.call(heroImgs);
+      if (!list.length) { heroStatic(); return; }
+      if (!list[0].decode) { heroReady(); return; }
+      Promise.all(list.map(function (im) {
+        return im.decode().then(function () { return true; }, function () { return false; });
+      })).then(function () {
+        var shown = list[0];
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].getClientRects().length) { shown = list[i]; break; }
+        }
+        /* animate only when the photo that is actually on screen has pixels */
+        if (shown && shown.naturalWidth) heroReady(); else heroStatic();
+      });
     }
 
     if (!heroImg) {
       heroStatic();
-    } else if (heroImg.complete && heroImg.naturalWidth) {
-      heroDecode();
     } else {
-      heroImg.addEventListener('load', heroDecode, { once: true });
-      heroImg.addEventListener('error', heroStatic, { once: true });
+      heroDecode();
       // a stalled download should not keep the hero blank for ever
       setTimeout(function () { if (!heroStarted) heroStatic(); }, 6000);
     }

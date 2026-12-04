@@ -427,12 +427,30 @@ html[dir="rtl"] .ico--arrow { transform: scaleX(-1); }
 
 .portrait--desktop { display: none; }
 
-.portrait__img {
+/* The photo sits in a fixed, rounded, clipping box. The box carries the
+   shape and is never animated, so the photo can only ever be seen inside it:
+   a circle stays a circle from the first paint and through the whole
+   entrance, whatever the browser does with the animated layer. */
+.portrait__grow {
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
+  display: block;
   width: var(--pm);
   height: var(--pm);
+  border-radius: 50%;
+  overflow: hidden;
+  /* promoted from the first paint, so the rounded clip is never created
+     half way through the entrance */
+  will-change: transform, opacity;
+}
+
+.portrait__grow--square { border-radius: calc(var(--p) * .13); }
+
+.portrait__img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
@@ -475,18 +493,21 @@ html[dir="rtl"] .portrait__frame { transform: translate(-10%, 10%); }
 /* hero entrance — armed by the inline script, fired by main.js once the photo
    has decoded. Without JavaScript, or if the photo fails, both stay visible
    and simply sit in their final position. */
-.hero-anim .portrait__img,
+.hero-anim .portrait__grow,
 .hero-anim .portrait__frame { opacity: 0; }
 
-.hero-anim .home__portrait.is-ready .portrait__img {
+.hero-anim .home__portrait.is-ready .portrait__grow {
   animation: portrait-in 800ms cubic-bezier(.4, 0, .2, 1) both;
 }
 
-.hero-anim .home__portrait.is-ready .portrait__frame {
-  animation: frame-in 300ms cubic-bezier(.4, 0, .2, 1) 1s forwards;
+/* the outline is its own beat, released by main.js the moment the photo's
+   entrance has actually finished, so it can never move while the photo is
+   still spinning (a fixed delay could be outrun on a slow phone) */
+.hero-anim .home__portrait.is-frame .portrait__frame {
+  animation: frame-in 300ms cubic-bezier(.4, 0, .2, 1) forwards;
 }
 
-html[dir="rtl"].hero-anim .home__portrait.is-ready .portrait__frame { animation-name: frame-in-rtl; }
+html[dir="rtl"].hero-anim .home__portrait.is-frame .portrait__frame { animation-name: frame-in-rtl; }
 
 @keyframes frame-in-rtl {
   from { opacity: 0; transform: translate(0, 0); }
@@ -1312,7 +1333,7 @@ html.is-lightbox-open body { overflow: hidden; }
     width: calc(var(--p) * 1.1);
     height: calc(var(--p) * 1.1);
   }
-  .portrait--desktop .portrait__img,
+  .portrait--desktop .portrait__grow,
   .portrait--desktop .portrait__frame {
     width: var(--p);
     height: var(--p);
@@ -1337,8 +1358,8 @@ html.is-lightbox-open body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal-ready [data-reveal] { opacity: 1; translate: none; transition: none; }
-  .portrait, .avatar, .portrait__frame, .invite__title { animation: none !important; }
-  .hero-anim .portrait__img { opacity: 1; }
+  .portrait, .portrait__grow, .avatar, .portrait__frame, .invite__title { animation: none !important; }
+  .hero-anim .portrait__grow { opacity: 1; }
   .hero-anim .portrait__frame { opacity: 1; transform: translate(10%, 10%); }
   html[dir="rtl"].hero-anim .portrait__frame { transform: translate(-10%, 10%); }
   .invite__title { -webkit-text-fill-color: #FFFFFF; background: none; }
