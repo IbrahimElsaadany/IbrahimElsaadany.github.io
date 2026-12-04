@@ -1,98 +1,499 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
-  <base href="/">
-
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Ibrahim Elsaadany - Flutter Developer">
-
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="Ibrahim Elsaadany">
-
-  <link rel="icon" href="icons/favicon.ico" type="image/x-icon" sizes="16x16 32x32">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="manifest" href="manifest.json">
-
-  <title>Ibrahim Elsaadany</title>
-
-  <script id="lottie-player" src="vendor/lottie-light-5.12.2.min.js" defer></script>
-
-  <style>
-    #splash-screen {
-      position: fixed;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      background: #fff;
-      z-index: 99999;
-      transition: opacity 200ms ease;
-    }
-
-    #splash-screen.hide {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    #splash-logo, #lottie-animation {
-      grid-area: 1 / 1;
-    }
-
-    #splash-logo {
-      width: min(96px, 30vmin);
-      height: auto;
-    }
-
-    #lottie-animation {
-      width: min(240px, 48vmin);
-      aspect-ratio: 1;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      #splash-screen { transition: none; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ibrahim Elsaadany — Flutter Developer</title>
+<meta name="description" content="Ibrahim Elsaadany — Flutter Developer. Portfolio of mobile apps built with Flutter, BLoC and Clean Architecture.">
+<meta name="author" content="Ibrahim Elsaadany">
+<meta property="og:title" content="Ibrahim Elsaadany — Flutter Developer">
+<meta property="og:description" content="Portfolio of mobile apps built with Flutter, BLoC and Clean Architecture.">
+<meta property="og:image" content="assets/images/test_image.png">
+<link rel="icon" href="assets/images/favicon.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<script>
+/* Apply the saved language and theme before first paint, the same defaults as the app:
+   Arabic + light theme. */
+(function () {
+  var lang = 'ar', theme = 'light';
+  try {
+    lang = localStorage.getItem('lang') || 'ar';
+    theme = localStorage.getItem('theme') || 'light';
+  } catch (e) {}
+  if (lang !== 'en') lang = 'ar';
+  if (theme !== 'dark') theme = 'light';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.documentElement.setAttribute('data-theme', theme);
+})();
+</script>
 </head>
-
 <body>
 
-  <div id="splash-screen" role="status" aria-label="Loading portfolio">
-    <img id="splash-logo" src="icons/app-icon-192.png" alt="">
-    <div id="lottie-animation" aria-hidden="true"></div>
+<!-- ======================= APP BAR ======================= -->
+<header class="appbar">
+  <div class="appbar__inner">
+    <a class="brand" href="#home">
+      <span data-lang="en">Ibrahim Elsaadany</span>
+      <span data-lang="ar" lang="ar">إبراهيم السعدني</span>
+    </a>
+
+    <nav class="tabs" id="tabs" aria-label="Sections">
+      <a class="tab is-active" href="#home">
+        <span data-lang="en">Home</span><span data-lang="ar" lang="ar">الرئيسية</span>
+      </a>
+      <a class="tab" href="#projects">
+        <span data-lang="en">Projects</span><span data-lang="ar" lang="ar">المشاريع</span>
+      </a>
+      <a class="tab" href="#about">
+        <span data-lang="en">About</span><span data-lang="ar" lang="ar">عني</span>
+      </a>
+      <a class="tab" href="#contact">
+        <span data-lang="en">Contact</span><span data-lang="ar" lang="ar">التواصل</span>
+      </a>
+    </nav>
+
+    <div class="appbar__actions">
+      <button class="icon-btn icon-btn--bar" id="themeToggle" type="button" aria-label="Toggle theme">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+
+      <div class="menu-host">
+        <button class="icon-btn icon-btn--bar" id="langButton" type="button" aria-label="Language" aria-haspopup="true" aria-expanded="false">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>
+        </button>
+        <div class="menu" id="langMenu" role="menu" hidden>
+          <button class="menu__item" type="button" role="menuitemradio" data-lang-value="ar" lang="ar">العربية</button>
+          <button class="menu__item" type="button" role="menuitemradio" data-lang-value="en">English</button>
+        </div>
+      </div>
+
+      <div class="menu-host menu-host--mobile">
+        <button class="icon-btn icon-btn--bar" id="navButton" type="button" aria-label="Open navigation" aria-haspopup="true" aria-expanded="false">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="menu" id="navMenu" role="menu" hidden>
+          <a class="menu__item menu__item--check is-active" href="#home" role="menuitemradio">
+            <span class="menu__check" aria-hidden="true"></span>
+            <span data-lang="en">Home</span><span data-lang="ar" lang="ar">الرئيسية</span>
+          </a>
+          <a class="menu__item menu__item--check" href="#projects" role="menuitemradio">
+            <span class="menu__check" aria-hidden="true"></span>
+            <span data-lang="en">Projects</span><span data-lang="ar" lang="ar">المشاريع</span>
+          </a>
+          <a class="menu__item menu__item--check" href="#about" role="menuitemradio">
+            <span class="menu__check" aria-hidden="true"></span>
+            <span data-lang="en">About</span><span data-lang="ar" lang="ar">عني</span>
+          </a>
+          <a class="menu__item menu__item--check" href="#contact" role="menuitemradio">
+            <span class="menu__check" aria-hidden="true"></span>
+            <span data-lang="en">Contact</span><span data-lang="ar" lang="ar">التواصل</span>
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
+</header>
 
-  <script>
-    const splash = document.getElementById('splash-screen');
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let animation;
+<main>
 
-    document.getElementById('lottie-player').addEventListener('load', () => {
-      if (reduceMotion.matches || splash.classList.contains('hide') || !window.lottie) return;
-      animation = window.lottie.loadAnimation({
-        container: document.getElementById('lottie-animation'),
-        renderer: 'svg',
-        loop: true,
-        autoplay: true,
-        path: 'assets/assets/images/splash.json'
-      });
-      animation.addEventListener('DOMLoaded', () => {
-        document.getElementById('splash-logo').hidden = true;
-      });
-    });
+<!-- ======================= HOME ======================= -->
+<section class="home" id="home">
+  <div class="home__inner">
 
-    window.addEventListener('flutter-first-frame', () => {
-      splash.classList.add('hide');
-      setTimeout(() => {
-        animation?.destroy();
-        splash.remove();
-      }, reduceMotion.matches ? 0 : 200);
-    }, { once: true });
-  </script>
+    <!-- desktop: intro column + portrait -->
+    <div class="home__intro">
+      <span class="tag tag--status">
+        <span class="tag__dot" aria-hidden="true"></span>
+        <span data-lang="en">Available for hire</span><span data-lang="ar" lang="ar">متاح للعمل</span>
+      </span>
 
-  <script src="flutter_bootstrap.js" async></script>
+      <h1 class="welcome">
+        <span data-lang="en">Assalamu Alikom,<br>it's me <span class="welcome__name">IBRAHIM ELSAADANY</span></span>
+        <span data-lang="ar" lang="ar">السلام عليكم،<br>أنا <span class="welcome__name">إبراهيم السعدني</span></span>
+      </h1>
 
+      <p class="welcome__intro">
+        <span data-lang="en">A flutter developer with computer engineering background, dedicated to building high-performance, beautiful mobile experiences with a clean architecture mindset.</span>
+        <span data-lang="ar" lang="ar">مطور Flutter بخلفية في هندسة الحاسبات، أركز على بناء تطبيقات جوال عالية الأداء بتصميمات جذابة وبنية برمجية نظيفة وقابلة للتطوير.</span>
+      </p>
+
+      <div class="home__actions">
+        <a class="btn btn--filled" href="https://linkedin.com/in/ibrahimelsaadany" target="_blank" rel="noopener">
+          <span>Linkedin</span>
+          <svg class="ico ico--arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5.5 18.5 12 12 18.5"/></svg>
+        </a>
+        <a class="btn btn--outlined" href="https://github.com/IbrahimElsaadany" target="_blank" rel="noopener">
+          <span>Github</span>
+          <i class="app-icon" aria-hidden="true">&#xf09b;</i>
+        </a>
+      </div>
+    </div>
+
+    <!-- portrait: desktop = rounded square, mobile = circle -->
+    <div class="home__portrait" id="homePortrait">
+      <div class="portrait portrait--desktop">
+        <span class="portrait__frame portrait__frame--square" aria-hidden="true"></span>
+        <img class="portrait__img portrait__img--square" src="assets/images/test_image.png" alt="Ibrahim Elsaadany at his desk">
+      </div>
+      <div class="portrait portrait--mobile">
+        <span class="portrait__frame portrait__frame--circle" aria-hidden="true"></span>
+        <img class="portrait__img portrait__img--circle" src="assets/images/test_image.png" alt="Ibrahim Elsaadany at his desk">
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ======================= PROJECTS ======================= -->
+<section class="page" id="projects">
+  <div class="page__inner">
+    <h2 class="section-title" data-reveal>
+      <span data-lang="en">Portfolio Showcase</span><span data-lang="ar" lang="ar">معرض الأعمال</span>
+    </h2>
+    <p class="section-lead" data-reveal>
+      <span data-lang="en">A showcase of mobile apps I've developed using Flutter, featuring clean code, responsive designs, and functional features.</span>
+      <span data-lang="ar" lang="ar">مجموعة من تطبيقات الجوال التي طورتها باستخدام Flutter، مع التركيز على الكود النظيف، والتصميمات المتجاوبة، والميزات العملية.</span>
+    </p>
+
+    <div class="grid" data-reveal-group>
+
+      <!-- Luxhorse -->
+      <article class="card" data-reveal>
+        <div class="card__media">
+          <img src="assets/images/luxhorse.png" alt="Luxhorse app screens" loading="lazy">
+        </div>
+        <div class="card__body">
+          <div class="tags">
+            <span class="tag">Flutter</span><span class="tag">BLoC</span><span class="tag">Clean Architecture</span><span class="tag">Google Maps</span>
+          </div>
+          <h3 class="card__title">
+            <span data-lang="en">Luxhorse</span><span data-lang="ar" lang="ar">لوكس هورس</span>
+          </h3>
+          <p class="card__desc">
+            <span data-lang="en">The World of Horses in Your Pocket.</span>
+            <span data-lang="ar" lang="ar">عالم الخيول بين يديك.</span>
+          </p>
+          <div class="card__footer">
+            <a class="icon-btn" href="https://play.google.com/store/apps/details?id=com.jadaara.luxhorse" target="_blank" rel="noopener" aria-label="Google Play"><i class="app-icon" aria-hidden="true">&#xf3ab;</i></a>
+            <a class="icon-btn" href="https://apps.apple.com/eg/app/lux-horse/id6793041978" target="_blank" rel="noopener" aria-label="App Store"><i class="app-icon" aria-hidden="true">&#xf370;</i></a>
+            <span class="card__date">2026</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Show Gym -->
+      <article class="card" data-reveal>
+        <div class="card__media">
+          <img src="assets/images/show_gym.jpg" alt="Show Gym app screens" loading="lazy">
+        </div>
+        <div class="card__body">
+          <div class="tags">
+            <span class="tag">Flutter</span><span class="tag">BLoC</span><span class="tag">Clean Architecture</span><span class="tag">Google Maps</span>
+          </div>
+          <h3 class="card__title">
+            <span data-lang="en">Show Gym</span><span data-lang="ar" lang="ar">شو چيم</span>
+          </h3>
+          <p class="card__desc">
+            <span data-lang="en">Discover the sports clubs nearest to you.</span>
+            <span data-lang="ar" lang="ar">اكتشف الأندية القريبة منك.</span>
+          </p>
+          <div class="card__footer">
+            <a class="icon-btn" href="https://play.google.com/store/apps/details?id=com.jaadara.show_gym" target="_blank" rel="noopener" aria-label="Google Play"><i class="app-icon" aria-hidden="true">&#xf3ab;</i></a>
+            <a class="icon-btn" href="https://apps.apple.com/eg/app/show-gym/id6757421033" target="_blank" rel="noopener" aria-label="App Store"><i class="app-icon" aria-hidden="true">&#xf370;</i></a>
+            <span class="card__date">2026</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Garden View -->
+      <article class="card" data-reveal>
+        <div class="card__media">
+          <img src="assets/images/garden_view.jpg" alt="Garden View app screen" loading="lazy">
+        </div>
+        <div class="card__body">
+          <div class="tags">
+            <span class="tag">Flutter</span><span class="tag">BLoC</span>
+          </div>
+          <h3 class="card__title">
+            <span data-lang="en">Garden View</span><span data-lang="ar" lang="ar">جاردن ڤيو</span>
+          </h3>
+          <p class="card__desc">
+            <span data-lang="en">Garden View is a Flutter mobile application designed to explore a vast database of over 5,000+ plants. The project serves as a showcase for Flutter Animations, Error Handling, and clean architectural patterns.</span>
+            <span data-lang="ar" lang="ar">جاردن ڤيو هو تطبيق موبايل مُصمَّم لاستكشاف قاعدة بيانات ضخمة تضم أكثر من 5,000 نبات. يُعد هذا المشروع نموذجًا لاستعراض الأنيميشن، والتعامل مع الأخطاء، وأنماط المعمارية النظيفة.</span>
+          </p>
+          <div class="card__footer">
+            <a class="icon-btn" href="https://github.com/IbrahimElsaadany/GardenView" target="_blank" rel="noopener" aria-label="GitHub"><i class="app-icon" aria-hidden="true">&#xf09b;</i></a>
+            <span class="card__date">2026</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Al-Rased -->
+      <article class="card" data-reveal>
+        <div class="card__media">
+          <img src="assets/images/alrased.png" alt="Al-Rased app screens" loading="lazy">
+        </div>
+        <div class="card__body">
+          <div class="tags">
+            <span class="tag">Flutter</span><span class="tag">BLoC</span><span class="tag">Firebase</span>
+          </div>
+          <h3 class="card__title">
+            <span data-lang="en">Al-Rased</span><span data-lang="ar" lang="ar">الراصد</span>
+          </h3>
+          <p class="card__desc">
+            <span data-lang="en">Al-Rased app allows monitoring and recording employee activities, and it offers the ability to generate PDF reports about employees.</span>
+            <span data-lang="ar" lang="ar">يتيح تطبيق الراصد مراقبة وتسجيل أنشطة الموظفين، ويتميز بتقديم القدرة على إصدار تقارير بصيغة PDF عنهم.</span>
+          </p>
+          <div class="card__footer">
+            <span class="card__date">2024</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Mutual Programming -->
+      <article class="card" data-reveal>
+        <div class="card__media">
+          <img src="assets/images/mutual_programming.png" alt="Mutual Programming app screens" loading="lazy">
+        </div>
+        <div class="card__body">
+          <div class="tags">
+            <span class="tag">Flutter</span><span class="tag">BLoC</span><span class="tag">Firebase</span>
+          </div>
+          <h3 class="card__title">
+            <span data-lang="en">Mutual Programming</span><span data-lang="ar" lang="ar">برمجة مشتركة</span>
+          </h3>
+          <p class="card__desc">
+            <span data-lang="en">Shared Programming is a mobile application designed to serve programming students at the university, with the aim of enhancing communication, improving programming skills, and promoting teamwork in software development. The app seeks to create a virtual community within the university campus that brings together students with a shared interest in programming and information technology.</span>
+            <span data-lang="ar" lang="ar">برمجة مشتركة هو تطبيق للهواتف المحمولة صُمم لخدمة طلاب البرمجة في الجامعة، بهدف تعزيز التواصل، وتطوير المهارات البرمجية، وتشجيع العمل الجماعي في مجال تطوير البرمجيات. ويسعى التطبيق إلى إنشاء مجتمع افتراضي داخل الحرم الجامعي يجمع الطلاب المهتمين بالبرمجة وتكنولوجيا المعلومات.</span>
+          </p>
+          <div class="card__footer">
+            <span class="card__date">2024</span>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ABOUT ======================= -->
+<section class="page" id="about">
+  <div class="page__inner">
+
+    <div class="about__head" data-reveal>
+      <div class="about__portrait-wrap">
+        <div class="avatar">
+          <img class="avatar__img" src="assets/images/test_image.png" alt="Ibrahim Elsaadany">
+        </div>
+      </div>
+      <div class="about__bio">
+        <h2 class="about__name">
+          <span data-lang="en">Ibrahim Elsaadany</span><span data-lang="ar" lang="ar">إبراهيم السعدني</span>
+        </h2>
+        <p class="about__role">
+          <span data-lang="en">Flutter Developer</span><span data-lang="ar" lang="ar">مطور Flutter</span>
+        </p>
+        <p class="about__text">
+          <span data-lang="en">As a Computer Engineering graduate and Flutter Developer, I combine my academic foundation with practical skills to build high-performance mobile applications with clean code and smooth user experiences.</span>
+          <span data-lang="ar" lang="ar">بصفتي خريج هندسة حاسبات ومطور Flutter، أجمع بين الأساس الأكاديمي والخبرة العملية لبناء تطبيقات جوال عالية الأداء، تعتمد على كود نظيف وتجربة استخدام سلسة.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="about__skills" data-reveal>
+      <h3 class="skills__title">
+        <span data-lang="en">Technical Skills</span><span data-lang="ar" lang="ar">المهارات التقنية</span>
+      </h3>
+      <p class="skills__lead">
+        <span data-lang="en">The tools and methodologies that power my engineering workflow.</span>
+        <span data-lang="ar" lang="ar">الأدوات والطرق التي أعتمد عليها في عملي.</span>
+      </p>
+      <div class="tags tags--skills">
+        <span class="tag">Flutter &amp; Dart</span>
+        <span class="tag">Developing Resuable Components</span>
+        <span class="tag">Familiarity with Design Tools like Figma</span>
+        <span class="tag">Git, Github, Gitlab</span>
+        <span class="tag">Firebase</span>
+        <span class="tag">Clean Architecture</span>
+        <span class="tag">MVVM</span>
+        <span class="tag">BLoC State Management</span>
+        <span class="tag">OOP</span>
+        <span class="tag">Design Patterns</span>
+        <span class="tag">Hive, Sqflite</span>
+        <span class="tag">Flutter Animations</span>
+        <span class="tag">Google Maps SDK</span>
+        <span class="tag">CI/CD (Fastlane, Codemagic, Github Actions, Firebase Distribution)</span>
+        <span class="tag">Flutter Secure Storage</span>
+        <span class="tag">AI Tools Adaptability</span>
+        <span class="tag">Real-Time Communication (WebSockets, SignalR)</span>
+      </div>
+    </div>
+
+    <div class="invite" data-reveal>
+      <h3 class="invite__title">
+        <span data-lang="en">Let's Build Something Extraordinary</span>
+        <span data-lang="ar" lang="ar">لنبنِ شيئًا استثنائيًّا</span>
+      </h3>
+      <p class="invite__desc">
+        <span data-lang="en">Currently open to collaborations on innovative projects and architectural consulting.</span>
+        <span data-lang="ar" lang="ar">منفتح حاليًّا على التعاون في المشاريع المبتكرة وتقديم الاستشارات المتعلقة بهندسة البرمجيات.</span>
+      </p>
+      <div class="invite__actions">
+        <a class="btn btn--pill btn--light" href="https://drive.usercontent.google.com/download?id=1j0-fP3OJbEtLUSx-nhWUzoJDGCU6gvAm&amp;export=download&amp;authuser=2&amp;confirm=t&amp;uuid=d6aadf48-f0be-49e2-8c64-ff6dc1707777&amp;at=AMrWOn1xzP3EoUSNU9O6jHUWD1TS:1794377546994" target="_blank" rel="noopener">
+          <span data-lang="en">Download CV</span><span data-lang="ar" lang="ar">تحميل السيرة الذاتية</span>
+        </a>
+        <a class="btn btn--pill btn--ghost" href="#contact">
+          <span data-lang="en">Get in Touch</span><span data-lang="ar" lang="ar">تواصل معي</span>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ======================= CONTACT ======================= -->
+<section class="page" id="contact">
+  <div class="page__inner">
+
+    <h2 class="contact__title" data-reveal>
+      <span data-lang="en"><span class="c1">Let's Build Something</span><br><span class="c2">Together</span></span>
+      <span data-lang="ar" lang="ar"><span class="c1">لنبنِ شيئًا</span><br><span class="c2">معًا</span></span>
+    </h2>
+
+    <p class="contact__lead" data-reveal>
+      <span data-lang="en">Whether you have a specific project in mind or just want to discuss the latest in Flutter development, I'm always open to new opportunities and technical conversations.</span>
+      <span data-lang="ar" lang="ar">سواء كان لديك مشروع محدد أو ترغب فقط في مناقشة أحدث ما يتعلق بتطوير Flutter، فأنا دائمًا منفتح على الفرص الجديدة والنقاشات التقنية.</span>
+    </p>
+
+    <div class="contact__cv" data-reveal>
+      <a class="btn btn--filled btn--pill" href="https://drive.usercontent.google.com/download?id=1j0-fP3OJbEtLUSx-nhWUzoJDGCU6gvAm&amp;export=download&amp;authuser=2&amp;confirm=t&amp;uuid=d6aadf48-f0be-49e2-8c64-ff6dc1707777&amp;at=AMrWOn1xzP3EoUSNU9O6jHUWD1TS:1794377546994" target="_blank" rel="noopener">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7.5 10 12 14.5 16.5 10"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/></svg>
+        <span data-lang="en">Download CV</span><span data-lang="ar" lang="ar">تحميل السيرة الذاتية</span>
+      </a>
+    </div>
+
+    <div class="contact__cols" data-reveal-group>
+
+      <!-- Contact information -->
+      <div class="panel panel--info" data-reveal>
+        <h3 class="panel__title">
+          <span data-lang="en">Contact Information</span><span data-lang="ar" lang="ar">معلومات التواصل</span>
+        </h3>
+
+        <button class="tile" type="button" data-copy="ibrahimelsaadany44@gmail.com">
+          <span class="tile__avatar" aria-hidden="true">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/></svg>
+          </span>
+          <span class="tile__text">
+            <span class="tile__title">EMAIL</span>
+            <span class="tile__sub ltr">ibrahimelsaadany44@gmail.com</span>
+          </span>
+        </button>
+
+        <button class="tile" type="button" data-copy="https://t.me/IbrahimElsaadany">
+          <span class="tile__avatar" aria-hidden="true"><i class="app-icon">&#xf3fe;</i></span>
+          <span class="tile__text">
+            <span class="tile__title">TELEGRAM</span>
+            <span class="tile__sub ltr">https://t.me/IbrahimElsaadany</span>
+          </span>
+        </button>
+
+        <button class="tile" type="button" data-copy="+201148415306">
+          <span class="tile__avatar" aria-hidden="true">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.75 18.5h2.5"/></svg>
+          </span>
+          <span class="tile__text">
+            <span class="tile__title">PHONE NUMBER</span>
+            <span class="tile__sub ltr">+201148415306</span>
+          </span>
+        </button>
+
+        <div class="map">
+          <span class="map__chip">
+            <span data-lang="en">Based in Egypt (GMT+2)</span>
+            <span data-lang="ar" lang="ar">مقيم في مصر (GMT+2)</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Message form -->
+      <div class="panel panel--form" data-reveal>
+        <h3 class="panel__title">
+          <span data-lang="en">Send Me a Message</span><span data-lang="ar" lang="ar">أرسل لي رسالة</span>
+        </h3>
+
+        <form id="messageForm" novalidate>
+          <div class="form__row">
+            <div class="field">
+              <label class="field__label" for="f-name"><span data-lang="en">Name</span><span data-lang="ar" lang="ar">الاسم</span></label>
+              <input class="field__input" id="f-name" name="name" type="text" autocomplete="name"
+                     data-hint-en="Mohammed Ahmed" data-hint-ar="محمد أحمد"
+                     data-req-en="Name is required" data-req-ar="الاسم مطلوب">
+              <span class="field__error" data-error-for="f-name"></span>
+            </div>
+            <div class="field">
+              <label class="field__label" for="f-email"><span data-lang="en">Email</span><span data-lang="ar" lang="ar">البريد الإلكتروني</span></label>
+              <input class="field__input ltr" id="f-email" name="email" type="email" autocomplete="email"
+                     data-hint-en="mohamed@example.com" data-hint-ar="mohamed@example.com"
+                     data-req-en="Email is required" data-req-ar="البريد الإلكتروني مطلوب"
+                     data-inv-en="Email is invalid" data-inv-ar="البريد الإلكتروني غير صالح">
+              <span class="field__error" data-error-for="f-email"></span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="f-subject"><span data-lang="en">Subject</span><span data-lang="ar" lang="ar">الموضوع</span></label>
+            <input class="field__input" id="f-subject" name="subject" type="text"
+                   data-hint-en="Project Inquiry" data-hint-ar="استفسار عن مشروع"
+                   data-req-en="Subject is required" data-req-ar="الموضوع مطلوب">
+            <span class="field__error" data-error-for="f-subject"></span>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="f-message"><span data-lang="en">Message</span><span data-lang="ar" lang="ar">الرسالة</span></label>
+            <textarea class="field__input field__input--area" id="f-message" name="message" rows="4"
+                      data-hint-en="Tell me about your project..." data-hint-ar="أخبرني عن مشروعك..."
+                      data-req-en="Message is required" data-req-ar="الرسالة مطلوبة"></textarea>
+            <span class="field__error" data-error-for="f-message"></span>
+          </div>
+
+          <button class="btn btn--filled" id="sendButton" type="submit">
+            <span data-lang="en">Send</span><span data-lang="ar" lang="ar">إرسال</span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 20 4l-7 16.3-2.2-6.1-7.3-3Z"/><path d="m10.8 14.2 4.6-4.6"/></svg>
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ======================= FOOTER ======================= -->
+<footer class="bottombar">
+  <div class="bottombar__inner">
+    <p class="copyright">
+      <span data-lang="en">© 2026 Ibrahim Elsaadany. Built with precision.</span>
+      <span data-lang="ar" lang="ar">© 2026 إبراهيم السعدني. مصمم بعناية.</span>
+    </p>
+    <nav class="bottombar__links">
+      <a href="https://github.com/IbrahimElsaadany" target="_blank" rel="noopener">Github</a>
+      <a href="https://linkedin.com/in/ibrahimelsaadany" target="_blank" rel="noopener">Linkedin</a>
+      <a href="https://t.me/IbrahimElsaadany" target="_blank" rel="noopener">Telegram</a>
+    </nav>
+  </div>
+</footer>
+
+<!-- WhatsApp floating button -->
+<a class="fab" href="https://wa.me/IbrahimElsaadany" target="_blank" rel="noopener" aria-label="WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+</a>
+
+<div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
+
+<script src="js/main.js"></script>
 </body>
 </html>
